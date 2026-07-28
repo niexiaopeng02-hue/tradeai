@@ -1,0 +1,21 @@
+services:
+  postgres:
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports: []
+  backend:
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://tradeai:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/tradeai
+      ENVIRONMENT: production
+      DEMO_MODE: "false"
+      DEBUG: "false"
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?Set ALLOWED_ORIGINS}
+      AI_MODE: ${AI_MODE:-mock}
+      LLM_PROVIDER: openai-compatible
+  frontend:
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"

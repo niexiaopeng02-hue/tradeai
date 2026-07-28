@@ -1,0 +1,16 @@
+.env
+.codex-tmp/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.tsbuildinfo
+node_modules/
+dist/
+outputs/
+artifacts/
+frontend/vite.config.js
+frontend/vite.config.d.ts
+vector_db/chroma/
+backend/vector_db/chroma/
+backend/uploads/

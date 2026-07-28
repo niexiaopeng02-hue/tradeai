@@ -1,0 +1,13 @@
+services:
+  backend:
+    environment:
+      ENVIRONMENT: demo
+      DEMO_MODE: "true"
+      AI_MODE: mock
+      LLM_PROVIDER: openai-compatible
+      DEBUG: "false"
+      SECRET_KEY: ${SECRET_KEY:-tradeai-demo-change-before-sharing}
+      ALLOWED_ORIGINS: http://localhost:8080
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tradeai_demo}

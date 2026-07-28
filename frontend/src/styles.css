@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  th { @apply bg-slate-50/80 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400; }
+  td { @apply border-t border-slate-100 px-5 py-4 text-sm; }
+  td p { @apply mt-1 max-w-[320px] truncate text-xs font-normal text-slate-400; }
+  tbody tr { @apply transition hover:bg-slate-50/70; }
+}
+@layer components {
+  .card { @apply rounded-2xl border border-black/[.06] bg-white shadow-[0_1px_2px_rgba(16,35,30,.03)]; }
+  .primary { @apply inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#106b4d] disabled:opacity-50; }
+  .secondary { @apply inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50; }
+  .field { @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand/50 focus:ring-2 focus:ring-brand/10; }
+  .label { @apply mb-2 block text-sm font-medium text-slate-700; }
+  .badge { @apply inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold; }
+  .section-head { @apply flex min-h-[72px] items-center justify-between border-b border-slate-100 px-5 py-4; }
+  .section-head h2 { @apply text-base font-semibold; }
+  .section-head p { @apply mt-1 text-xs text-slate-400; }
+  .link { @apply flex items-center gap-1 text-xs font-medium text-brand; }
+  .file-pill { @apply rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500; }
+}
+.animate-in { animation: reveal .35s ease-out both; }
+@keyframes reveal { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
