@@ -23,8 +23,37 @@ INQUIRY_SIGNALS = (
 )
 
 
+def strip_quoted_reply(body: str) -> str:
+    """Keep only the newest message and remove common quoted-thread blocks."""
+    text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.splitlines()
+    cut_at = len(lines)
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        lower = stripped.lower()
+        window = "\n".join(item.strip() for item in lines[index:index + 6]).lower()
+        if re.match(r"^-{2,}\s*original message\s*-{2,}$", lower):
+            cut_at = index
+            break
+        if re.match(r"^on .+ wrote:$", lower):
+            cut_at = index
+            break
+        if re.match(r"^发件人\s*[:：]", stripped) and any(
+            marker in window for marker in ("发送时间:", "发送时间：", "收件人:", "收件人：", "主题:", "主题：")
+        ):
+            cut_at = index
+            break
+        if lower.startswith("from:") and any(
+            marker in window for marker in ("\nsent:", "\nto:", "\nsubject:")
+        ):
+            cut_at = index
+            break
+    newest = "\n".join(lines[:cut_at]).strip()
+    return newest or text.strip()
+
+
 def is_likely_inquiry(message: IncomingEmail) -> bool:
-    searchable = f"{message.subject}\n{message.body}".lower()
+    searchable = f"{message.subject}\n{strip_quoted_reply(message.body)}".lower()
     if any(signal in searchable for signal in INQUIRY_SIGNALS):
         return True
     return any(
@@ -130,10 +159,11 @@ class EmailSyncService:
             self.db.add(customer)
             await self.db.flush()
         attachment_metadata = self._save_attachments(account.id, message)
+        newest_body = strip_quoted_reply(message.body)
         inquiry = Inquiry(
             customer_id=customer.id,
             subject=message.subject,
-            original_content=message.body or "(Email contained attachments only)",
+            original_content=newest_body or "(Email contained attachments only)",
             extracted_data={},
             status="pending",
             source=account.provider,

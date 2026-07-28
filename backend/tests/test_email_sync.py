@@ -5,7 +5,11 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.database.session import Base
 from app.models import Customer, EmailAccount, Inquiry, User
 from app.services.email_connector.models import AttachmentData, IncomingEmail
-from app.services.email_sync_service import EmailSyncService, is_likely_inquiry
+from app.services.email_sync_service import (
+    EmailSyncService,
+    is_likely_inquiry,
+    strip_quoted_reply,
+)
 from app.services.llm_service import AIServiceError
 from app.services.token_crypto import decrypt_token, encrypt_token
 
@@ -157,3 +161,50 @@ def test_inquiry_filter_is_deterministic_and_does_not_need_ai():
     assert is_likely_inquiry(inquiry) is True
     assert is_likely_inquiry(newsletter) is False
     assert is_likely_inquiry(drawing_request) is True
+
+
+def test_strip_quoted_reply_removes_chinese_outlook_thread():
+    body = """Please quote 250 pcs of TEST-AL-001.
+
+Material: Aluminum 6061
+
+发件人: previous@example.com
+发送时间: 2026年7月28日 14:41
+收件人: buyer@example.com
+主题: Inquiry for Aluminum Brackets
+
+Please quote 500 pcs of AB-001.
+"""
+    assert strip_quoted_reply(body) == (
+        "Please quote 250 pcs of TEST-AL-001.\n\nMaterial: Aluminum 6061"
+    )
+
+
+def test_strip_quoted_reply_removes_english_gmail_thread():
+    body = """New product update for your team.
+
+On Tue, Jul 28, 2026 at 2:41 PM Buyer <buyer@example.com> wrote:
+Please quote 500 pcs.
+"""
+    assert strip_quoted_reply(body) == "New product update for your team."
+
+
+def test_inquiry_filter_ignores_signals_only_present_in_quoted_thread():
+    message = IncomingEmail(
+        external_id="gmail:quoted-newsletter",
+        sender_email="news@example.com",
+        sender_name="News",
+        subject="Weekly company update",
+        body="""Read our latest company news.
+
+发件人: buyer@example.com
+发送时间: 2026年7月28日 14:41
+收件人: sales@example.com
+主题: RFQ for 500 brackets
+
+Please quote 500 pcs.
+""",
+        received_at=datetime.now(timezone.utc),
+        attachments=[],
+    )
+    assert is_likely_inquiry(message) is False
