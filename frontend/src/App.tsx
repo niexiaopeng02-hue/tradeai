@@ -35,7 +35,7 @@ function EnvironmentBar(){
   if(failed)return <div className="border-b bg-rose-50 px-4 py-2 text-xs text-rose-700 md:px-8">环境状态加载失败，请检查 API 和登录状态。</div>
   const labels=[
     ai?.mode==='real'?(ai.configured?'真实 AI':'真实 AI 未配置'):'Mock AI',
-    health?.environment==='demo'?'演示数据':'真实业务数据',
+    health?.environment==='demo'?'演示数据':'当前账户数据',
     health?.email==='configured'?'邮箱已配置':'邮箱未配置',
     health?.vector_store==='ok'?'RAG 已连接':'RAG 未初始化',
   ]
